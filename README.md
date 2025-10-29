@@ -1,6 +1,6 @@
 # cscorner_mobile
 
-## Tugas 6
+## Tugas 7
 1. Jelaskan apa itu widget tree pada Flutter dan bagaimana hubungan parent-child (induk-anak) bekerja antar widget.
 - ```Widget tree``` adalah representasi semua widget yang menyusun user interface. Parent adalah widget yang menampung widget lain. Child adalah widget yang berada di dalam widget lain
 - Hubungan parent-child: Parent bertanggung jawab atas child-nya. Jika terjadi perubahan state (data) di parent, ini  memicu parent dan "anak yang terlibat" (child involved) untuk dibangun ulang (rebuild)
