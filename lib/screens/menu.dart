@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cscorner_mobile/widgets/left_drawer.dart';
+import 'package:cscorner_mobile/widgets/shop_card.dart';
 
 class MyHomePage extends StatelessWidget {
   MyHomePage({super.key});
@@ -27,23 +29,18 @@ class MyHomePage extends StatelessWidget {
             ),
             children: <TextSpan>[
               // "C"
-              TextSpan(
-                text: 'C',
-                style: TextStyle(color: Colors.blue),
-              ),
+              TextSpan(text: 'C', style: TextStyle(color: Colors.blue),),
               // "S"
-              TextSpan(
-                text: 'S',
-                style: TextStyle(color: Colors.red),
-              ),
+              TextSpan(text: 'S', style: TextStyle(color: Colors.red),),
               // " Corner"
-              TextSpan(
-                text: ' Corner',
-              ),
+              TextSpan(text: ' Corner',),
             ],
           ),
         ),
       ),
+
+      drawer: const LeftDrawer(),
+
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -81,49 +78,6 @@ class MyHomePage extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class ShopButton extends StatelessWidget {
-  final String name;
-  final IconData icon;
-  final Color color;
-
-  const ShopButton({
-    super.key,
-    required this.name,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton.icon(
-      icon: Icon(
-        icon,
-        color: Colors.white,
-      ),
-      label: Text(
-        name,
-        style: const TextStyle(color: Colors.white),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
-        ),
-      ),
-      onPressed: () {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text("Kamu telah menekan tombol $name"),
-            ),
-          );
-      },
     );
   }
 }

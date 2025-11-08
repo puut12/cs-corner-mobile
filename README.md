@@ -1,5 +1,40 @@
 # cscorner_mobile
 
+## Tugas 8
+1. Jelaskan perbedaan antara Navigator.push() dan Navigator.pushReplacement() pada Flutter. Dalam kasus apa sebaiknya masing-masing digunakan pada aplikasi Football Shop kamu?
+
+    ````Navigator.push()``` itu saat klik link dan buka tab baru, tab lama masih ada di belakangnya. Kasusnya: di halaman home dan saat klik tombol "Create Product" itu pakai ```push()``` biar halaman add product muncul diatas halaman home. setelah submit form, itu bakal balik ke halaman home
+
+    ```Navigator.pushReplacement()``` itu saat klik link tapi tab yang sekarang ditutup dan diganti tab baru, jadi ga bisa balik ke halaman lama. Kasusnya: di drawer, kalo lagi di halaman add product terus klik "Home" di drawer itu pakai ```pushReplacement()``` biar pindah ke halaman home, bukan numpuk halaman home diatas halaman add product
+`
+2. Bagaimana kamu memanfaatkan hierarchy widget seperti Scaffold, AppBar, dan Drawer untuk membangun struktur halaman yang konsisten di seluruh aplikasi?
+
+    Daripada tiap halaman baru seperti menu.dart dan product_form.dart bikin lagi dari nol, tinggal panggil ```Scaffold```.
+
+    Di menu.dart, panggil ```Scaffold(appBar: ..., drawer: LeftDrawer(), body: ...)```
+
+    Di product_form.dart, panggil ```Scaffold(appBar: ..., drawer: LeftDrawer(), body: ...)```
+
+    Jadinya, semua halaman di aplikasi otomatis punya AppBar dan Drawer yang sama jadinya aplikasi terlihat rapi
+
+3. Dalam konteks desain antarmuka, apa kelebihan menggunakan layout widget seperti Padding, SingleChildScrollView, dan ListView saat menampilkan elemen-elemen form? Berikan contoh penggunaannya dari aplikasi kamu.
+
+    Padding:
+    - Kelebihan: kasih jarak antar text field satu sama lain
+    - Contoh: di product_form.dart, tiap ```TextFormField``` dan ```DropdownButtonFormField``` pakai ```Padding(padding: const EdgeInsets.symmetric(vertical: 8.0), ...)``` yang artinya beri jarak vertikal 8 poin di atas dan bawah tiap elemen form
+
+    SingleChildScrollView:
+    - Kelebihan: Jika isi halaman kepanjangan, halamannya otomatis bisa di scroll ke atas dan ke bawah
+    - Contoh: semua Column yang berisi form itu pakai SingleChildScrollView. Jadi ga ada error overflow
+
+    ListView:
+    - Kelebihan: Mirip SingleChildScrollView, tapi lebih efisien buat data yang banyak dan berulang
+    - Contoh: di left_drawer.dart, pakai ListView bikin menu-menu otomatis bisa di scroll. karena bisa jadi bakal ada belasan menu di drawer tersebut
+
+4. Bagaimana kamu menyesuaikan warna tema agar aplikasi Football Shop memiliki identitas visual yang konsisten dengan brand toko?
+
+    Warna diatur secara terpusat di main.dart. Jadi, aku tentuin dulu warna di main.dart yaitu      ```pastelBlue``` dan ```pastelRed```. Lalu, setting ```ThemeData``` dan ```appBarTheme```. Di file dart lain, hapus kode warna yang spesifik dan biarin widget ngikutin ```ThemeData```
+
 ## Tugas 7
 1. Jelaskan apa itu widget tree pada Flutter dan bagaimana hubungan parent-child (induk-anak) bekerja antar widget.
 - ```Widget tree``` adalah representasi semua widget yang menyusun user interface. Parent adalah widget yang menampung widget lain. Child adalah widget yang berada di dalam widget lain
