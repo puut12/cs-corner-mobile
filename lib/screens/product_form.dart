@@ -97,7 +97,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       return "This field is required!";
                     }
                     if (int.tryParse(value) == null) {
-                      return "This fieldthist must be a number!";
+                      return "This field must be a number!";
                     }
                     if (int.parse(value) <= 0) {
                       return "This field can't be negative or zero!";
