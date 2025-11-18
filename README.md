@@ -1,5 +1,61 @@
 # cscorner_mobile
 
+## Tugas 9
+1. **Jelaskan mengapa kita perlu membuat model Dart saat mengambil/mengirim data JSON? Apa konsekuensinya jika langsung memetakan Map<String, dynamic> tanpa model (terkait validasi tipe, null-safety, maintainability)?**
+
+    Kalau pakai Model;
+    1. Tipe datanya jelas. jika field price itu angka harus diisi angka
+    2. Kalau kodenya product.name dan salah ketik jadi product.nmae, kodenya akan merah di editor jadi sadar duluan sebelum di-run
+    3. Kode lebih rapi dam maintainability
+
+    Kalau pakai Map, kodenya rawan error karena key-nya manual (contoh: data['nama_barang']) kalau jadi data['nama_brang'] kodenya ga merah dan pas di-run akan crash/ datanya kosong. 
+
+2. **Apa fungsi package http dan CookieRequest dalam tugas ini? Jelaskan perbedaan peran http vs CookieRequest.**
+
+    http: Untuk connect ke internet, bisa POST atau GET. Tapi, setiap habis request, http akan lupa terkait request tersebut. Misal dipakai buat login, saat pindah halaman, dia lupa kalau sebelumnya udah login
+
+    CookieRequest: Library pbp_django_auth yang sama seperti http tapi punya memori. CookieRequest bisa nyimpan Cookie dari Django setelah user login. Jadi, kalau ada request lain, akan otomatid bawa Cookie agar Django tahu bahwa user sudah login
+
+3. **Jelaskan mengapa instance CookieRequest perlu untuk dibagikan ke semua komponen di aplikasi Flutter.**
+
+    Untuk menjaga status login (sesi) agar tidak hilang saat pindah halaman. Saat berhasil login, Django memberikan data cookies/session ID ke aplikasi Flutter. Data ini disimpan di dalam CookieRequest. Dengan CookieRequest di main.dart menggunakan Provider, maka hanya ada satu objek CookieRequest yang dipakai oleh seluruh aplikasi. Jadi, data cookies yang didapat saat login bisa terus dipakai di halaman Home, List Produk, hingga Logout
+
+4. **Jelaskan konfigurasi konektivitas yang diperlukan agar Flutter dapat berkomunikasi dengan Django. Mengapa kita perlu menambahkan 10.0.2.2 pada ALLOWED_HOSTS, mengaktifkan CORS dan pengaturan SameSite/cookie, dan menambahkan izin akses internet di Android? Apa yang akan terjadi jika konfigurasi tersebut tidak dilakukan dengan benar?**
+
+    10.0.2.2 di ALLOWED_HOSTS: Untuk mengakses server di komputer host (laptop). Saat aplikasi Flutter mengirim request ke Django, header HTTP Host adalah 10.0.2.2
+
+    CORS & SameSite: Kalau ada aplikasi (Flutter) mau minta data ke server (Django) yang beda alamat, biasanya diblokir. CORS diaktifin biar Django mengizinkan aplikasi untuk mengakses data
+
+    Izin Internet Android: Aplikasi tidak bisa asal connect internet tanpa izin. Jadi perlu uses-permission INTERNET di AndroidManifest.xml.
+
+5. **Jelaskan mekanisme pengiriman data mulai dari input hingga dapat ditampilkan pada Flutter.**
+
+    1. Input dari user mengisi data di Form Flutter
+    2. Convert data diubah jadi format JSON, misal saat klik tombol save
+    3. Flutter mengirim (POST) JSON ke Django lewat URL, misal create-flutter/
+    4. Django menerima dan disimpan datanya ke Database.
+    5. User pindah ke halaman List. Flutter meminta data terbaru ke Django (GET)
+    6. Django memberi data JSON -> Flutter ubah JSON jadi Object (Model) -> ditampilkan di layar dalam bentuk GridView atau Card.
+
+6. **Jelaskan mekanisme autentikasi dari login, register, hingga logout. Mulai dari input data akun pada Flutter ke Django hingga selesainya proses autentikasi oleh Django dan tampilnya menu pada Flutter.**
+
+    1. Login: username & password di Flutter dikirim ke Django.
+    2. Django cek di database. Kalau cocok, Django membuat "Session ID" (Cookie) dan dikirim lagi ke Flutter
+    3. Simpan: CookieRequest di Flutter menyimpan cookie. Simpan info user di AuthProvider agar aplikasi tahu siapa yang sedang login.4.4. Karena sudah ada cookie, user bisa mengakses halaman yang butuh login.
+    5. Logout: Django menghapus sesi di server -> Flutter juga menghapus data cookie dan nama user di HP -> Kembali ke halaman login
+
+7. **Jelaskan bagaimana cara kamu mengimplementasikan checklist di atas secara step-by-step! (bukan hanya sekadar mengikuti tutorial).**
+
+    1. Bikin app authentication, install cors-headers, atur settings.py biar bisa diakses emulator, dan bikin fungsi View buat Login, Register, dan Logout yang return JSON
+    2. Tambahin library provider dan pbp_django_auth. Terus setting AndroidManifest
+    3. Bikin model dengan ambil data JSON terus masukin ke Quicktype biar jadi file Dart (product.dart). Dibenerin dikit biar aman kalau ada data kosong (null safety).
+    4. Bikin auth_provider.dart buat menyimpan data yang lagi login biar mudah diakses di mana aja
+    5. Bikin halaman Login dan Register. Disambungin tombolnya pake request.postJson ke URL Django
+    6. Bikin halaman ProductList buat menampilkan semua barang. Terus bikin ProductDetail buat melihat info lengkap produk
+    7. Halaman ProductForm yang udah ada aku edit biar pas tombol Save dipencet, dia beneran ngirim data ke Django, bukan cuma pop-up
+    8. Bikin halaman yang cuma nampilin produk punya user yang lagi login, pakai filter di Flutter (.where()).
+
+
 ## Tugas 8
 1. Jelaskan perbedaan antara Navigator.push() dan Navigator.pushReplacement() pada Flutter. Dalam kasus apa sebaiknya masing-masing digunakan pada aplikasi Football Shop kamu?
 

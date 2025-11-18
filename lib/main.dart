@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cscorner_mobile/screens/menu.dart'; 
+import 'package:cscorner_mobile/screens/login.dart';
+import 'package:provider/provider.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:cscorner_mobile/providers/auth_provider.dart';
 
 void main() {
   runApp(const MyApp());
@@ -11,35 +14,48 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const Color pastelBlue = Color(0xFFB2D8FF);
-    const Color pastelRed = Color(0xFFFFB6B6);
-    return MaterialApp(
-      title: 'CS Corner',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: pastelBlue,
-          primary: pastelBlue,
-          secondary: pastelRed,  
+    const Color blue = Color.fromARGB(255, 10, 6, 244);
+    return MultiProvider(
+      providers: [
+        Provider<CookieRequest>(
+          create: (_) {
+            CookieRequest request = CookieRequest();
+            return request;
+          },
         ),
-
-        appBarTheme: const AppBarTheme(
-          backgroundColor: pastelBlue,
-          foregroundColor: Colors.black87, 
+        ChangeNotifierProvider<AuthProvider>(
+          create: (_) => AuthProvider(),
         ),
-
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: pastelRed, 
-            foregroundColor: Colors.black87, 
+      ],
+      child: MaterialApp(
+        title: 'CS Corner',
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: pastelBlue,
+            primary: pastelBlue,
+            secondary: blue,  
           ),
-        ),
 
-        drawerTheme: const DrawerThemeData(
-          backgroundColor: Colors.white,
-        ),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: blue,
+            foregroundColor: Colors.white, 
+          ),
 
-        useMaterial3: true,
+          elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: blue, 
+              foregroundColor: Colors.white, 
+            ),
+          ),
+
+          drawerTheme: const DrawerThemeData(
+            backgroundColor: Colors.white,
+          ),
+
+          useMaterial3: true,
+        ),
+        home: const LoginPage(),
       ),
-      home: MyHomePage(),
     );
   }
 }

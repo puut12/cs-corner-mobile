@@ -1,5 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:pbp_django_auth/pbp_django_auth.dart';
+import 'package:provider/provider.dart';
 import 'package:cscorner_mobile/widgets/left_drawer.dart';
+import 'package:cscorner_mobile/screens/menu.dart';
+import 'package:cscorner_mobile/screens/login.dart';
 
 class ProductFormPage extends StatefulWidget {
   const ProductFormPage({super.key});
@@ -24,22 +29,23 @@ class _ProductFormPageState extends State<ProductFormPage> {
     'Sepatu Bola',
     'Jaket',
     'Poster',
-    'Figur Pemain'
+    'Figur Pemain',
+    'Bola'
   ];
 
   final List<String> _sizeOptions = ['S', 'M', 'L', 'XL', 'XXL'];
 
   @override
   Widget build(BuildContext context) {
+    final request = context.watch<CookieRequest>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Center(
           child: Text('Add Product Form'),
         ),
       ),
-
       drawer: const LeftDrawer(),
-
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -47,7 +53,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // === NAMA PRODUK ===
+              // === NAME ===
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: TextFormField(
@@ -65,17 +71,14 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   },
                   validator: (String? value) {
                     if (value == null || value.isEmpty) {
-                      return "This field is required!";
-                    }
-                    if (value.length < 5) {
-                      return "Minimal 5 character!";
+                      return "Name cannot be empty!";
                     }
                     return null;
                   },
                 ),
               ),
 
-              // === HARGA PRODUK ===
+              // === PRICE ===
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: TextFormField(
@@ -94,20 +97,20 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   },
                   validator: (String? value) {
                     if (value == null || value.isEmpty) {
-                      return "This field is required!";
+                      return "Price cannot be empty!";
                     }
                     if (int.tryParse(value) == null) {
-                      return "This field must be a number!";
+                      return "Price must be a number!";
                     }
-                    if (int.parse(value) <= 0) {
-                      return "This field can't be negative or zero!";
+                    if (int.parse(value) < 0) {
+                      return "Price cannot be negative!";
                     }
                     return null;
                   },
                 ),
               ),
 
-              // === DESKRIPSI PRODUK ===
+              // === DESCRIPTION ===
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: TextFormField(
@@ -126,17 +129,14 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   },
                   validator: (String? value) {
                     if (value == null || value.isEmpty) {
-                      return "This field is required!";
-                    }
-                    if (value.length < 10) {
-                      return "Minimal 10 character!";
+                      return "Description cannot be empty!";
                     }
                     return null;
                   },
                 ),
               ),
 
-              // === KATEGORI ===
+              // === CATEGORY ===
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: DropdownButtonFormField<String>(
@@ -147,26 +147,28 @@ class _ProductFormPageState extends State<ProductFormPage> {
                     ),
                   ),
                   value: _category,
-                  items: _categories
-                      .map((cat) => DropdownMenuItem(
-                            value: cat,
-                            child: Text(cat),
-                          ))
-                      .toList(),
+                  items: _categories.map((String value) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      child: Text(value),
+                    );
+                  }).toList(),
                   onChanged: (String? newValue) {
                     setState(() {
                       _category = newValue!;
-                      if (_category == 'Baju Jersey' || _category == 'Jaket') {
+                      if (['Baju Jersey', 'Jaket'].contains(_category)) {
                         _showSizeField = true;
                         _size = 'S';
                       } else {
                         _showSizeField = false;
+                        _size = '';
                       }
                     });
                   },
                 ),
               ),
 
+              // === SIZE ===
               if (_showSizeField)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -178,12 +180,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       ),
                     ),
                     value: _size,
-                    items: _sizeOptions
-                        .map((size) => DropdownMenuItem(
-                              value: size,
-                              child: Text(size),
-                            ))
-                        .toList(),
+                    items: _sizeOptions.map((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value),
+                      );
+                    }).toList(),
                     onChanged: (String? newValue) {
                       setState(() {
                         _size = newValue!;
@@ -210,12 +212,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   },
                   validator: (String? value) {
                     if (value == null || value.isEmpty) {
-                      return "This field is required!";
-                    }
-                    // Validasi format URL sederhana
-                    final uri = Uri.tryParse(value);
-                    if (uri == null || !uri.isAbsolute || (!uri.scheme.startsWith('http'))) {
-                      return "Invalid URL format";
+                      return "Thumbnail URL cannot be empty!";
                     }
                     return null;
                   },
@@ -236,60 +233,54 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 ),
               ),
 
-              // === TOMBOL SIMPAN ===
+              // === SAVE BUTTON ===
               Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
                   child: ElevatedButton(
+                    style: ButtonStyle(
+                      backgroundColor: MaterialStateProperty.all(Colors.blue),
+                    ),
                     onPressed: () async {
                       if (_formKey.currentState!.validate()) {
-                        // pop-up
-                        await showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text('Product added successfully!'),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Name: $_name'),
-                                    Text('Price: $_price'),
-                                    Text('Description: $_description'),
-                                    Text('Category: $_category'),
-                                    if (_showSizeField) Text('Size: $_size'),
-                                    Text('Thumbnail: $_thumbnail'),
-                                    Text('Featured: ${_isFeatured ? "Yes" : "No"}'),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.blue,
-                                  ),
-                                  child: const Text('OK'),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              ],
-                            );
-                          },
+                        final response = await request.postJson(
+                          "$baseUrl/create-flutter/",
+                          jsonEncode(<String, dynamic>{
+                            'name': _name,
+                            'price': _price.toString(),
+                            'description': _description,
+                            'category': _category,
+                            'size': _size,
+                            'thumbnail': _thumbnail,
+                            'is_featured': _isFeatured,
+                          }),
                         );
-                        // Reset form
-                        _formKey.currentState!.reset();
-                        setState(() {
-                           _category = "Baju Jersey";
-                           _isFeatured = false;
-                           _size = 'S';
-                           _showSizeField = true;
-                        });
+
+                        if (context.mounted) {
+                          if (response['status'] == 'success') {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Product saved successfully!"),
+                              ),
+                            );
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(builder: (context) => MyHomePage()),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Failed to save product, please try again"),
+                              ),
+                            );
+                          }
+                        }
                       }
                     },
                     child: const Text(
-                      "Add Product",                    
+                      "Add Product",
+                      style: TextStyle(color: Colors.white),
                     ),
                   ),
                 ),

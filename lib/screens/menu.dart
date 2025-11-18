@@ -13,7 +13,7 @@ class MyHomePage extends StatelessWidget {
         // warna latar belakang
         backgroundColor: Colors.white, // "putih beige" (putih bersih)
         elevation: 1.0, // Memberi bayangan tipis agar ada pemisah
-
+        iconTheme: const IconThemeData(color: Colors.black),
         // ikon status bar jadi hitam
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarIconBrightness: Brightness.dark,
