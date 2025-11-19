@@ -240,7 +240,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                   padding: const EdgeInsets.symmetric(vertical: 16.0),
                   child: ElevatedButton(
                     style: ButtonStyle(
-                      backgroundColor: MaterialStateProperty.all(Colors.blue),
+                      backgroundColor: MaterialStateProperty.all(Color.fromARGB(255, 10, 6, 244)),
                     ),
                     onPressed: () async {
                       if (_formKey.currentState!.validate()) {

@@ -33,12 +33,13 @@ class ProductCard extends StatelessWidget {
                           product.thumbnail!,
                           width: double.infinity,
                           fit: BoxFit.cover,
-                          errorBuilder: (ctx, err, stack) => Container(
-                            color: Colors.grey[200],
-                            child: const Center(
-                                child: Icon(Icons.broken_image,
-                                    color: Colors.grey)),
-                          ),
+                          errorBuilder: (ctx, err, stack) {
+                            return Container(
+                              color: Colors.grey[200],
+                              child: const Center(
+                                  child: Icon(Icons.broken_image, color: Colors.grey)),
+                            );
+                          },
                         )
                       : Container(
                           color: Colors.grey[200],
@@ -151,7 +152,7 @@ class ProductCard extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
+                          backgroundColor: Color.fromARGB(255, 10, 6, 244),
                           foregroundColor: Colors.white,
                           padding: EdgeInsets.zero,
                         ),

@@ -40,7 +40,7 @@ class Product {
         name: json["name"],
         price: json["price"] ?? 0,
         description: json["description"],
-        thumbnail: json["thumbnail"],
+        thumbnail: json["thumbnail"]?.toString().trim(),
         category: json["category"],
         isFeatured: json["is_featured"] ?? false,
         size: json["size"],
